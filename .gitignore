@@ -1,0 +1,24 @@
+# Local manuscript workspace
+/latex/
+
+# Author-only plotting, descriptive analysis and algorithm checks
+/local/
+
+# Regenerated outputs; published reference results in /results/ are included
+/output/
+
+# Python environments and build products
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.env
+.env.*
+
+# Local solver and simulation files
+gurobi.lic
+gurobi.env
+*.log
+temp.*

@@ -1,0 +1,4 @@
+model,nominal_loss,training_mean_loss
+pair_mct_nominal,28.0,48.370370370370374
+event_nominal,22.0,42.96296296296296
+event_expected,39.0,35.092592592592595

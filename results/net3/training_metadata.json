@@ -1,0 +1,40 @@
+{
+  "train_library": "data/net3/train.npz",
+  "test_library": "data/net3/test.npz",
+  "operating_states": "data/net3/states.json",
+  "n_events": 86,
+  "n_sensors": 91,
+  "available_training_scenarios": 54,
+  "test_scenarios": 54,
+  "demand_strata": 6,
+  "scenarios_per_stratum": 9,
+  "scenario_counts": [
+    6,
+    12,
+    18,
+    24,
+    30,
+    36,
+    42,
+    48,
+    54
+  ],
+  "repeats": 10,
+  "budget": 10,
+  "base_seed": 20260722,
+  "time_limit_s": 3600.0,
+  "reference_layout": [
+    "273",
+    "257",
+    "243",
+    "225",
+    "184",
+    "166",
+    "159",
+    "149",
+    "131",
+    "107"
+  ],
+  "reference_test_mean_loss": 21.62962962962963,
+  "elapsed_s": 557.6807603999999
+}

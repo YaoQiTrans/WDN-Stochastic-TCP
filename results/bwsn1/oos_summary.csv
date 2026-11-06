@@ -1,0 +1,4 @@
+model,sensors,mean_loss,maximum_loss,mean_excess,maximum_excess
+pair_mct_nominal,23,48.51851851851852,60,27.72222222222222,39
+event_nominal,23,43.388888888888886,55,22.59259259259259,35
+event_expected,23,35.24074074074074,42,14.444444444444445,22

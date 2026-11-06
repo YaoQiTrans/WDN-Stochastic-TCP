@@ -1,0 +1,170 @@
+{
+  "library": "data/net3/train.npz",
+  "n_events": 86,
+  "n_sensors": 91,
+  "n_training_scenarios": 54,
+  "budget": 10,
+  "saturation_budget_solution": {
+    "method": "burst_nominal_saturation_budget",
+    "objective": 12.0,
+    "objective_bound": 12.0,
+    "runtime": 0.031999826431274414,
+    "mip_gap": 0.0,
+    "node_count": 1.0,
+    "status": 2,
+    "chosen_indices": [
+      0,
+      3,
+      15,
+      18,
+      21,
+      28,
+      55,
+      59,
+      65,
+      71,
+      73,
+      74
+    ],
+    "full_observation_identifiable_events": 78,
+    "full_observation_loss": 8,
+    "row_count": 6708
+  },
+  "solutions": [
+    {
+      "method": "burst_pair_mct",
+      "objective": 3644.0,
+      "objective_bound": 3644.0,
+      "runtime": 0.2050001621246338,
+      "mip_gap": 0.0,
+      "node_count": 1.0,
+      "status": 2,
+      "chosen_indices": [
+        0,
+        4,
+        18,
+        21,
+        24,
+        55,
+        59,
+        65,
+        71,
+        73
+      ],
+      "pair_count": 3655,
+      "scenario_count": 1,
+      "label": "pair_mct_nominal",
+      "chosen_sensors": [
+        "275",
+        "267",
+        "237",
+        "225",
+        "215",
+        "159",
+        "149",
+        "131",
+        "120",
+        "117"
+      ],
+      "training_metrics": {
+        "mean_loss": 30.925925925925927,
+        "maximum_loss": 41,
+        "mean_excess_over_full_observation": 24.24074074074074,
+        "maximum_excess_over_full_observation": 34
+      },
+      "nominal_loss": 14
+    },
+    {
+      "method": "burst_expected_branch_and_cut",
+      "objective": 12.0,
+      "objective_bound": 12.0,
+      "runtime": 0.0710000991821289,
+      "mip_gap": 0.0,
+      "node_count": 3.0,
+      "status": 2,
+      "chosen_indices": [
+        0,
+        15,
+        21,
+        41,
+        43,
+        55,
+        59,
+        65,
+        71,
+        73
+      ],
+      "detection_rows": 86,
+      "initial_pair_rows": 172,
+      "lazy_cuts": 24,
+      "incumbents_checked": 18,
+      "wall_runtime": 0.0804908275604248,
+      "label": "event_nominal",
+      "chosen_sensors": [
+        "275",
+        "243",
+        "225",
+        "187",
+        "184",
+        "159",
+        "149",
+        "131",
+        "120",
+        "117"
+      ],
+      "training_metrics": {
+        "mean_loss": 29.59259259259259,
+        "maximum_loss": 44,
+        "mean_excess_over_full_observation": 22.90740740740741,
+        "maximum_excess_over_full_observation": 37
+      },
+      "nominal_loss": 12
+    },
+    {
+      "method": "burst_expected_branch_and_cut",
+      "objective": 22.055555555555554,
+      "objective_bound": 22.05555555555558,
+      "runtime": 24.586000204086304,
+      "mip_gap": 0.0,
+      "node_count": 1294.0,
+      "status": 2,
+      "chosen_indices": [
+        1,
+        9,
+        15,
+        21,
+        43,
+        51,
+        55,
+        59,
+        65,
+        78
+      ],
+      "detection_rows": 4644,
+      "initial_pair_rows": 9288,
+      "lazy_cuts": 2705,
+      "incumbents_checked": 51,
+      "wall_runtime": 24.79792547225952,
+      "label": "event_expected",
+      "chosen_sensors": [
+        "273",
+        "257",
+        "243",
+        "225",
+        "184",
+        "166",
+        "159",
+        "149",
+        "131",
+        "107"
+      ],
+      "training_metrics": {
+        "mean_loss": 22.055555555555557,
+        "maximum_loss": 28,
+        "mean_excess_over_full_observation": 15.37037037037037,
+        "maximum_excess_over_full_observation": 23
+      },
+      "nominal_loss": 19
+    }
+  ]
+}
