@@ -1,0 +1,3 @@
+*.inp -text
+*.npz binary
+data/balerma/states.json text eol=lf

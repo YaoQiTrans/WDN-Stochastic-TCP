@@ -13,11 +13,16 @@ import time
 import uuid
 import warnings
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import tsnet
 import wntr
 from tsnet.postprocessing.detect_cusum import detect_cusum
+from tsnet.simulation import single
+from tsnet.simulation import main as tsnet_moc
+from tsnet.network import topology as tsnet_topology
+from tsnet.simulation.solver import cal_friction, dead_end
 
 
 WAVE_SPEED_M_PER_S = 1200.0
@@ -29,6 +34,29 @@ CUSUM_THRESHOLD_M = 5.0
 AMPLITUDE_TOLERANCE_M = 3.5
 DURATION_TOLERANCE_S = 1.0
 HYDRAULIC_BOUND_TOLERANCE_M = 1e-4
+
+
+@contextlib.contextmanager
+def _epanet_run():
+    """Keep concurrent Windows EPANET calls from sharing native temporary files."""
+    if os.name != "nt":
+        yield
+        return
+    import msvcrt
+
+    with (Path(tempfile.gettempdir()) / "wntcp_epanet.lock").open("a+b") as lock:
+        lock.seek(0)
+        while True:
+            try:
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except PermissionError:
+                time.sleep(0.025)
+        try:
+            yield
+        finally:
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def file_sha256(path: Path) -> str:
@@ -94,7 +122,8 @@ def _set_base_demand_factors(
     for name, factor in zip(junction_names, factors):
         node = model.get_node(name)
         for series in node.demand_timeseries_list:
-            series.base_value *= float(factor)
+            if series.base_value > 0:
+                series.base_value *= float(factor)
 
 
 def simulate_eps_snapshot(
@@ -131,9 +160,10 @@ def simulate_eps_snapshot(
     try:
         with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):
             warnings.simplefilter("ignore")
-            results = wntr.sim.EpanetSimulator(model).run_sim(
-                file_prefix=str(scratch / "state")
-            )
+            with _epanet_run():
+                results = wntr.sim.EpanetSimulator(model).run_sim(
+                    file_prefix=str(scratch / "state")
+                )
         timestamp = int(results.node["demand"].index[-1])
         demand = results.node["demand"].loc[timestamp, junctions].to_numpy(dtype=float)
         pressure = results.node["pressure"].loc[timestamp, junctions].to_numpy(dtype=float)
@@ -174,11 +204,11 @@ def simulate_eps_snapshot(
         "requested_pump_status": {
             name: int(status) for name, status in requested_pump_statuses.items()
         },
-        "total_demand_m3s": float(demand.sum()),
+        "total_demand_m3s": float(demand.clip(min=0).sum()),
         "minimum_pressure_m": float(pressure.min()),
         "pressure_p05_m": float(np.quantile(pressure, 0.05)),
         "maximum_pressure_m": float(pressure.max()),
-        "minimum_tank_margin_m": float(min(tank_margins.values(), default=np.inf)),
+        "minimum_tank_margin_m": min(tank_margins.values(), default=None),
         "feasible": feasible,
     }
 
@@ -197,6 +227,7 @@ def generate_stratified_operating_states(
     maximum_attempts_per_state: int = 100,
     replications: int = 1,
     initial_pump_status_configs: list[dict[str, int]] | None = None,
+    minimum_pressure_m: float = 0.0,
 ) -> list[dict]:
     """Generate a balanced time-demand grid with independent spatial fields."""
     rng = np.random.default_rng(seed)
@@ -238,7 +269,7 @@ def generate_stratified_operating_states(
             state["generation_attempt"] = attempt
             state["seed"] = seed
             state["replication"] = replication
-            if state["feasible"]:
+            if state["feasible"] and state["minimum_pressure_m"] >= minimum_pressure_m:
                 states.append(state)
                 break
         else:
@@ -266,6 +297,8 @@ def nominal_operating_state(inp_file: Path, scratch_root: Path) -> dict:
 def apply_operating_state(model, state: dict, sensor_names: list[str]) -> None:
     if state["junction_names"] != sensor_names:
         raise ValueError("Operating-state junction order does not match the model")
+    # Snapshot discharges already include EPANET's global demand multiplier.
+    model.options.hydraulic.demand_multiplier = 1.0
     constant_pattern = "WNTCP-CONSTANT"
     if constant_pattern not in model.pattern_name_list:
         model.add_pattern(constant_pattern, [1.0])
@@ -326,13 +359,75 @@ def _initialize_transient_model(
                 apply_operating_state(candidate, state, sensors)
                 candidate.set_wavespeed(WAVE_SPEED_M_PER_S)
                 candidate.set_time(TRANSIENT_PERIOD_S)
-                return tsnet.simulation.Initializer(candidate, 0.0, "DD")
+                with _epanet_run():
+                    return tsnet.simulation.Initializer(candidate, 0.0, "DD")
         except Exception as error:
             initialization_error = error
             time.sleep(0.5 * initialization_attempt)
     raise RuntimeError(
         f"Transient initialization failed for {state['name']} after three attempts"
     ) from initialization_error
+
+
+def _fixed_head_topology(model):
+    """Treat each pipe incident on a reservoir as a fixed-head boundary."""
+    upstream, downstream, start_types, end_types = tsnet_topology(model)
+    for _, pipe in model.pipes():
+        for node, links, types in ((pipe.start_node, upstream, start_types),
+                                   (pipe.end_node, downstream, end_types)):
+            if node.node_type == "Reservoir":
+                links[pipe.id - 1] = []
+                types[pipe.id - 1] = ("Reservoir", node)
+    return upstream, downstream, start_types, end_types
+
+
+def _run_moc(model):
+    if any(len(model.get_links_for_node(n)) > 1 for n in model.reservoir_name_list):
+        with patch.object(tsnet_moc, "topology", _fixed_head_topology):
+            return tsnet.simulation.MOCSimulator(model, "no")
+    return tsnet.simulation.MOCSimulator(model, "no")
+
+
+def _simulate_transient(model, state):
+    """Keep prescribed terminal supplies at their pre-burst discharge."""
+    supplies = {name: -demand for name, demand in
+                zip(state["junction_names"], state["junction_demands_m3s"]) if demand < 0}
+    if not supplies:
+        return _run_moc(model)
+    for name in supplies:
+        links = model.get_links_for_node(name)
+        if len(links) != 1 or model.get_link(links[0]).link_type != "Pipe":
+            raise ValueError(f"Prescribed supply {name} must terminate a single pipe")
+
+    def terminal(pipe, head, velocity, elevation, end, speed, gravity, friction_factor,
+                 diameter, dt, roughness, friction, velocity_gradient, acceleration):
+        node = pipe.start_node if end == 0 else pipe.end_node
+        if node.name not in supplies:
+            return dead_end(pipe, head, velocity, elevation, end, speed, gravity,
+                            friction_factor, diameter, dt, roughness, friction,
+                            velocity_gradient, acceleration)
+        direction = 1 if end == 0 else -1
+        drag = cal_friction(friction, friction_factor, diameter, velocity, roughness,
+                            dt, acceleration, velocity_gradient, speed, gravity)
+        inflow = supplies[node.name]
+        # Incoming pipe characteristic at the prescribed supply before subtracting burst outflow.
+        supply_head = (head + direction * speed / gravity *
+                       (direction * inflow / pipe.area - velocity + drag)
+                       + dt * velocity * pipe.theta)
+        # With a burst at this same junction, h + b sqrt(h) = supply_head - elevation.
+        pressure = supply_head - elevation
+        if pressure > 0 and node.emitter_coeff > 0:
+            coeff = speed * node.emitter_coeff / (gravity * pipe.area)
+            root = 2 * pressure / (np.sqrt(coeff * coeff + 4 * pressure) + coeff)
+            return elevation + root * root, direction * (inflow - node.emitter_coeff * root) / pipe.area
+        return supply_head, direction * inflow / pipe.area
+
+    # TSNet's standard junction boundary treats negative demand as pressure-dependent.
+    with patch.object(single, "dead_end", terminal):
+        result = _run_moc(model)
+    for name, inflow in supplies.items():
+        result.get_node(name).demand_discharge[:] = -inflow
+    return result
 
 
 def simulate_transient_baseline(task: tuple) -> tuple:
@@ -347,7 +442,7 @@ def simulate_transient_baseline(task: tuple) -> tuple:
             io.StringIO()
         ):
             warnings.simplefilter("default")
-            model = tsnet.simulation.MOCSimulator(base_model, "no")
+            model = _simulate_transient(base_model, state)
         heads = np.asarray(
             [np.asarray(model.get_node(name)._head, dtype=float) for name in sensors]
         )
@@ -413,7 +508,7 @@ def simulate_burst_block(task: tuple) -> tuple:
                             BURST_DEVELOPMENT_S,
                             burst_coefficient,
                         )
-                        model = tsnet.simulation.MOCSimulator(model, "no")
+                        model = _simulate_transient(model, state)
                     detected[local_index], amplitude[local_index], duration[local_index] = (
                         _extract_features(model, sensors)
                     )

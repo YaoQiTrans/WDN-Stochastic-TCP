@@ -1,21 +1,15 @@
 [
   {
     "budget": 8,
-    "model": "pair_mct_nominal",
-    "chosen_sensors": [
-      "275",
-      "243",
-      "225",
-      "187",
-      "149",
-      "131",
-      "120",
-      "117"
-    ]
-  },
-  {
-    "budget": 8,
     "model": "event_nominal",
+    "identification_criterion": "distinguished_from_every_other_event",
+    "objective": 22.0,
+    "mip_gap": 0.0,
+    "solver_options": {
+      "Threads": 4,
+      "Seed": 0,
+      "MIPGap": 0.0
+    },
     "chosen_sensors": [
       "225",
       "208",
@@ -30,6 +24,14 @@
   {
     "budget": 8,
     "model": "event_expected",
+    "identification_criterion": "distinguished_from_every_other_event",
+    "objective": 29.27777777777778,
+    "mip_gap": 0.0,
+    "solver_options": {
+      "Threads": 4,
+      "Seed": 0,
+      "MIPGap": 0.0
+    },
     "chosen_sensors": [
       "225",
       "208",
@@ -43,22 +45,15 @@
   },
   {
     "budget": 9,
-    "model": "pair_mct_nominal",
-    "chosen_sensors": [
-      "275",
-      "267",
-      "237",
-      "225",
-      "215",
-      "149",
-      "131",
-      "120",
-      "117"
-    ]
-  },
-  {
-    "budget": 9,
     "model": "event_nominal",
+    "identification_criterion": "distinguished_from_every_other_event",
+    "objective": 16.0,
+    "mip_gap": 0.0,
+    "solver_options": {
+      "Threads": 4,
+      "Seed": 0,
+      "MIPGap": 0.0
+    },
     "chosen_sensors": [
       "275",
       "243",
@@ -74,6 +69,14 @@
   {
     "budget": 9,
     "model": "event_expected",
+    "identification_criterion": "distinguished_from_every_other_event",
+    "objective": 25.51851851851851,
+    "mip_gap": 0.0,
+    "solver_options": {
+      "Threads": 4,
+      "Seed": 0,
+      "MIPGap": 0.0
+    },
     "chosen_sensors": [
       "273",
       "225",
@@ -87,15 +90,71 @@
     ]
   },
   {
-    "budget": 11,
-    "model": "pair_mct_nominal",
+    "budget": 10,
+    "model": "event_nominal",
+    "identification_criterion": "distinguished_from_every_other_event",
+    "objective": 12.0,
+    "mip_gap": 0.0,
+    "solver_options": {
+      "Threads": 4,
+      "Seed": 0,
+      "MIPGap": 0.0
+    },
     "chosen_sensors": [
       "275",
-      "269",
       "243",
-      "237",
       "225",
       "187",
+      "184",
+      "159",
+      "149",
+      "131",
+      "120",
+      "117"
+    ]
+  },
+  {
+    "budget": 10,
+    "model": "event_expected",
+    "identification_criterion": "distinguished_from_every_other_event",
+    "objective": 22.055555555555536,
+    "mip_gap": 0.0,
+    "solver_options": {
+      "Threads": 4,
+      "Seed": 0,
+      "MIPGap": 0.0
+    },
+    "chosen_sensors": [
+      "273",
+      "257",
+      "243",
+      "225",
+      "184",
+      "166",
+      "159",
+      "149",
+      "131",
+      "107"
+    ]
+  },
+  {
+    "budget": 11,
+    "model": "event_nominal",
+    "identification_criterion": "distinguished_from_every_other_event",
+    "objective": 10.0,
+    "mip_gap": 0.0,
+    "solver_options": {
+      "Threads": 4,
+      "Seed": 0,
+      "MIPGap": 0.0
+    },
+    "chosen_sensors": [
+      "275",
+      "243",
+      "225",
+      "207",
+      "187",
+      "184",
       "159",
       "149",
       "131",
@@ -105,77 +164,20 @@
   },
   {
     "budget": 11,
-    "model": "event_nominal",
-    "chosen_sensors": [
-      "275",
-      "243",
-      "225",
-      "208",
-      "184",
-      "159",
-      "149",
-      "131",
-      "120",
-      "117",
-      "115"
-    ]
-  },
-  {
-    "budget": 11,
     "model": "event_expected",
+    "identification_criterion": "distinguished_from_every_other_event",
+    "objective": 18.999999999999968,
+    "mip_gap": 0.0,
+    "solver_options": {
+      "Threads": 4,
+      "Seed": 0,
+      "MIPGap": 0.0
+    },
     "chosen_sensors": [
       "275",
       "273",
       "257",
       "231",
-      "225",
-      "184",
-      "166",
-      "159",
-      "149",
-      "131",
-      "107"
-    ]
-  },
-  {
-    "budget": 10,
-    "model": "pair_mct_nominal",
-    "chosen_sensors": [
-      "275",
-      "267",
-      "237",
-      "225",
-      "215",
-      "159",
-      "149",
-      "131",
-      "120",
-      "117"
-    ]
-  },
-  {
-    "budget": 10,
-    "model": "event_nominal",
-    "chosen_sensors": [
-      "275",
-      "243",
-      "225",
-      "187",
-      "184",
-      "159",
-      "149",
-      "131",
-      "120",
-      "117"
-    ]
-  },
-  {
-    "budget": 10,
-    "model": "event_expected",
-    "chosen_sensors": [
-      "273",
-      "257",
-      "243",
       "225",
       "184",
       "166",

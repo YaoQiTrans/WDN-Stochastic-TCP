@@ -24,3 +24,6 @@ dependencies = [
 where = ["."]
 include = ["wntcp"]
 namespaces = false
+
+[tool.setuptools.package-data]
+wntcp = ["native/*.cpp", "native/CMakeLists.txt"]

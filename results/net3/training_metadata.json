@@ -1,4 +1,10 @@
 {
+  "identification_criterion": "distinguished_from_every_other_event",
+  "solver_options": {
+    "Threads": 4,
+    "Seed": 0,
+    "MIPGap": 0.0
+  },
   "train_library": "data/net3/train.npz",
   "test_library": "data/net3/test.npz",
   "operating_states": "data/net3/states.json",
@@ -36,5 +42,5 @@
     "107"
   ],
   "reference_test_mean_loss": 21.62962962962963,
-  "elapsed_s": 557.6807603999999
+  "elapsed_s": 421.8939336
 }

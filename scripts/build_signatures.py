@@ -104,7 +104,8 @@ def _full_observation_summary(
     for scenario, state in enumerate(states):
         event_detected = detected[scenario].any(axis=-1)
         pair_distinguished = separability[scenario].any(axis=-1)
-        identifiable = event_detected & pair_distinguished.all(axis=1)
+        np.fill_diagonal(pair_distinguished, True)
+        identifiable = pair_distinguished.all(axis=1)
         upper = np.triu_indices(pair_distinguished.shape[0], 1)
         records.append(
             {
@@ -112,6 +113,7 @@ def _full_observation_summary(
                 "split": state["split"],
                 "detectable_events": int(event_detected.sum()),
                 "identifiable_events": int(identifiable.sum()),
+                "undetected_identifiable_events": int((~event_detected & identifiable).sum()),
                 "distinguishable_event_pairs": int(pair_distinguished[upper].sum()),
                 "total_event_pairs": int(len(upper[0])),
             }
@@ -219,6 +221,7 @@ def run(args: argparse.Namespace) -> None:
     if diagnostics:
         pd.DataFrame(diagnostics).to_csv(output / "simulation_diagnostics.csv", index=False)
     metadata = {
+        "identification_criterion": "distinguished_from_every_other_event",
         "network": str(inp_file),
         "network_sha256": file_sha256(inp_file),
         "operating_states": str(state_file),

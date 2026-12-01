@@ -1,4 +1,10 @@
 {
+  "identification_criterion": "distinguished_from_every_other_event",
+  "solver_options": {
+    "Threads": 4,
+    "Seed": 0,
+    "MIPGap": 0.0
+  },
   "train_library": "data/bwsn1/train.npz",
   "test_library": "data/bwsn1/test.npz",
   "operating_states": "data/bwsn1/states.json",
@@ -44,10 +50,10 @@
     "JUNCTION-90",
     "JUNCTION-96",
     "JUNCTION-101",
-    "JUNCTION-118",
+    "JUNCTION-117",
     "JUNCTION-122",
     "JUNCTION-123"
   ],
   "reference_test_mean_loss": 35.24074074074074,
-  "elapsed_s": 203.3392929
+  "elapsed_s": 135.67965569999998
 }

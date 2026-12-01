@@ -1,0 +1,274 @@
+{
+  "network": "BWSN1",
+  "events": [
+    "JUNCTION-83",
+    "JUNCTION-84"
+  ],
+  "budget": 23,
+  "states": [
+    {
+      "scenario": "nominal",
+      "global_demand_multiplier": 1.0,
+      "snapshot_time_s": 0,
+      "signatures": [
+        {
+          "sensor": "JUNCTION-80",
+          "detection": [
+            1,
+            1
+          ],
+          "amplitude_m": [
+            -8.824870109558105,
+            -12.557394027709961
+          ],
+          "duration_s": [
+            1.3852657079696655,
+            4.017270565032959
+          ],
+          "amplitude_difference_m": 3.7325239181518555,
+          "duration_difference_s": 2.632004737854004,
+          "distinguished": true
+        },
+        {
+          "sensor": "JUNCTION-90",
+          "detection": [
+            1,
+            1
+          ],
+          "amplitude_m": [
+            -11.345961570739746,
+            -10.991615295410156
+          ],
+          "duration_s": [
+            2.4357588291168213,
+            2.56274151802063
+          ],
+          "amplitude_difference_m": 0.35434627532958984,
+          "duration_difference_s": 0.1269826889038086,
+          "distinguished": false
+        }
+      ],
+      "layouts": [
+        {
+          "model": "event_nominal",
+          "chosen_sensors": [
+            "JUNCTION-0",
+            "JUNCTION-4",
+            "JUNCTION-5",
+            "JUNCTION-9",
+            "JUNCTION-32",
+            "JUNCTION-36",
+            "JUNCTION-39",
+            "JUNCTION-40",
+            "JUNCTION-47",
+            "JUNCTION-50",
+            "JUNCTION-53",
+            "JUNCTION-56",
+            "JUNCTION-65",
+            "JUNCTION-70",
+            "JUNCTION-80",
+            "JUNCTION-83",
+            "JUNCTION-88",
+            "JUNCTION-90",
+            "JUNCTION-99",
+            "JUNCTION-101",
+            "JUNCTION-104",
+            "JUNCTION-118",
+            "JUNCTION-123"
+          ],
+          "events_detected": [
+            true,
+            true
+          ],
+          "remaining_alternatives": [
+            [],
+            []
+          ],
+          "identifiable": [
+            true,
+            true
+          ],
+          "distinguishing_sensors": [
+            "JUNCTION-80"
+          ]
+        },
+        {
+          "model": "event_expected",
+          "chosen_sensors": [
+            "JUNCTION-0",
+            "JUNCTION-5",
+            "JUNCTION-16",
+            "JUNCTION-31",
+            "JUNCTION-32",
+            "JUNCTION-38",
+            "JUNCTION-39",
+            "JUNCTION-40",
+            "JUNCTION-47",
+            "JUNCTION-49",
+            "JUNCTION-53",
+            "JUNCTION-56",
+            "JUNCTION-65",
+            "JUNCTION-69",
+            "JUNCTION-73",
+            "JUNCTION-76",
+            "JUNCTION-86",
+            "JUNCTION-90",
+            "JUNCTION-96",
+            "JUNCTION-101",
+            "JUNCTION-117",
+            "JUNCTION-122",
+            "JUNCTION-123"
+          ],
+          "events_detected": [
+            true,
+            true
+          ],
+          "remaining_alternatives": [
+            [
+              "JUNCTION-84"
+            ],
+            [
+              "JUNCTION-83"
+            ]
+          ],
+          "identifiable": [
+            false,
+            false
+          ],
+          "distinguishing_sensors": []
+        }
+      ]
+    },
+    {
+      "scenario": "test_001",
+      "global_demand_multiplier": 0.85,
+      "snapshot_time_s": 0,
+      "signatures": [
+        {
+          "sensor": "JUNCTION-80",
+          "detection": [
+            1,
+            1
+          ],
+          "amplitude_m": [
+            -8.842740058898926,
+            -8.647553443908691
+          ],
+          "duration_s": [
+            1.3852657079696655,
+            1.0620369911193848
+          ],
+          "amplitude_difference_m": 0.19518661499023438,
+          "duration_difference_s": 0.32322871685028076,
+          "distinguished": false
+        },
+        {
+          "sensor": "JUNCTION-90",
+          "detection": [
+            1,
+            1
+          ],
+          "amplitude_m": [
+            -11.410606384277344,
+            13.461265563964844
+          ],
+          "duration_s": [
+            2.2626006603240967,
+            4.6868157386779785
+          ],
+          "amplitude_difference_m": 24.871871948242188,
+          "duration_difference_s": 2.424215078353882,
+          "distinguished": true
+        }
+      ],
+      "layouts": [
+        {
+          "model": "event_nominal",
+          "chosen_sensors": [
+            "JUNCTION-0",
+            "JUNCTION-4",
+            "JUNCTION-5",
+            "JUNCTION-9",
+            "JUNCTION-32",
+            "JUNCTION-36",
+            "JUNCTION-39",
+            "JUNCTION-40",
+            "JUNCTION-47",
+            "JUNCTION-50",
+            "JUNCTION-53",
+            "JUNCTION-56",
+            "JUNCTION-65",
+            "JUNCTION-70",
+            "JUNCTION-80",
+            "JUNCTION-83",
+            "JUNCTION-88",
+            "JUNCTION-90",
+            "JUNCTION-99",
+            "JUNCTION-101",
+            "JUNCTION-104",
+            "JUNCTION-118",
+            "JUNCTION-123"
+          ],
+          "events_detected": [
+            true,
+            true
+          ],
+          "remaining_alternatives": [
+            [],
+            []
+          ],
+          "identifiable": [
+            true,
+            true
+          ],
+          "distinguishing_sensors": [
+            "JUNCTION-90"
+          ]
+        },
+        {
+          "model": "event_expected",
+          "chosen_sensors": [
+            "JUNCTION-0",
+            "JUNCTION-5",
+            "JUNCTION-16",
+            "JUNCTION-31",
+            "JUNCTION-32",
+            "JUNCTION-38",
+            "JUNCTION-39",
+            "JUNCTION-40",
+            "JUNCTION-47",
+            "JUNCTION-49",
+            "JUNCTION-53",
+            "JUNCTION-56",
+            "JUNCTION-65",
+            "JUNCTION-69",
+            "JUNCTION-73",
+            "JUNCTION-76",
+            "JUNCTION-86",
+            "JUNCTION-90",
+            "JUNCTION-96",
+            "JUNCTION-101",
+            "JUNCTION-117",
+            "JUNCTION-122",
+            "JUNCTION-123"
+          ],
+          "events_detected": [
+            true,
+            true
+          ],
+          "remaining_alternatives": [
+            [],
+            []
+          ],
+          "identifiable": [
+            true,
+            true
+          ],
+          "distinguishing_sensors": [
+            "JUNCTION-90"
+          ]
+        }
+      ]
+    }
+  ]
+}

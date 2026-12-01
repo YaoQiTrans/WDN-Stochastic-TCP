@@ -14,7 +14,7 @@ import pandas as pd
 from wntcp.burst_optimization import (
     event_losses,
     full_observation_losses,
-    solve_branch_and_cut,
+    solve_l_shaped,
 )
 from wntcp.burst_scenarios import separability_tensor
 
@@ -146,17 +146,16 @@ def run(args: argparse.Namespace) -> None:
         test_data["amplitude"],
         test_data["duration"],
     )
-    train_floors = full_observation_losses(train_detected, train_separability)
-    test_floors = full_observation_losses(test_detected, test_separability)
+    train_floors = full_observation_losses(train_separability)
+    test_floors = full_observation_losses(test_separability)
 
-    full_solution = solve_branch_and_cut(
-        train_detected,
+    full_solution = solve_l_shaped(
         train_separability,
         args.budget,
         time_limit=args.time_limit,
     )
     full_layout = full_solution["chosen_indices"]
-    full_test_losses = event_losses(test_detected, test_separability, full_layout)
+    full_test_losses = event_losses(test_separability, full_layout)
     full_test_mean = float(full_test_losses.mean())
 
     rows = []
@@ -184,8 +183,7 @@ def run(args: argparse.Namespace) -> None:
             if scenario_count == len(train_source):
                 solution = full_solution
             else:
-                solution = solve_branch_and_cut(
-                    train_detected[selected],
+                solution = solve_l_shaped(
                     train_separability[selected],
                     args.budget,
                     time_limit=args.time_limit,
@@ -193,12 +191,12 @@ def run(args: argparse.Namespace) -> None:
                 )
             chosen = solution["chosen_indices"]
             sample_losses = event_losses(
-                train_detected[selected], train_separability[selected], chosen
+                train_separability[selected], chosen
             )
             full_train_losses = event_losses(
-                train_detected, train_separability, chosen
+                train_separability, chosen
             )
-            test_losses = event_losses(test_detected, test_separability, chosen)
+            test_losses = event_losses(test_separability, chosen)
             row = {
                 "scenario_count": scenario_count,
                 "repeat": repeat,
@@ -219,8 +217,8 @@ def run(args: argparse.Namespace) -> None:
                 "wall_runtime_s": solution["wall_runtime"],
                 "mip_gap": solution["mip_gap"],
                 "status": solution["status"],
-                "initial_pair_rows": solution["initial_pair_rows"],
-                "lazy_cuts": solution["lazy_cuts"],
+                "root_cuts": solution["root_cuts"],
+                "integer_cuts": solution["integer_cuts"],
                 "sample_indices": ",".join(str(index) for index in selected),
                 "sample_scenarios": ",".join(train_names[index] for index in selected),
                 "chosen_indices": ",".join(str(index) for index in chosen),
@@ -241,9 +239,11 @@ def run(args: argparse.Namespace) -> None:
     summary = _summary(frame)
     summary.to_csv(output / "training_scenario_stability_summary.csv", index=False)
     metadata = {
-        "train_library": str(train_path),
-        "test_library": str(test_path),
-        "operating_states": str(states_path),
+        "identification_criterion": "distinguished_from_every_other_event",
+        "solver_options": full_solution["solver_options"],
+        "train_library": Path(args.train_library).as_posix(),
+        "test_library": Path(args.test_library).as_posix(),
+        "operating_states": Path(args.states).as_posix(),
         "n_events": len(events),
         "n_sensors": len(sensors),
         "available_training_scenarios": len(train_source),

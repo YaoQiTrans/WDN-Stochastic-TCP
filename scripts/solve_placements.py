@@ -12,17 +12,16 @@ import pandas as pd
 from wntcp.burst_optimization import (
     event_losses,
     full_observation_losses,
-    solve_branch_and_cut,
+    solve_l_shaped,
     solve_nominal_saturation_budget,
-    solve_pair_mct,
-    solve_structure_reduced,
 )
-from wntcp.burst_scenarios import separability_tensor
+from wntcp.packed_distinctions import library_distinctions
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_LIBRARY = ROOT / "data/bwsn1/train.npz"
 DEFAULT_OUTPUT = ROOT / "output/bwsn1/main"
+MODEL_LABELS = ("event_nominal", "event_expected")
 
 
 def _metrics(losses: np.ndarray, floors: np.ndarray) -> dict:
@@ -46,7 +45,7 @@ def run(args: argparse.Namespace) -> None:
         sensors = retained["sensors"].astype(str).tolist()
         scenario_names = retained["scenarios"].astype(str).tolist()
         splits = retained["splits"].astype(str)
-    separability = separability_tensor(detected, amplitude, duration)
+    separability = library_distinctions(detected, amplitude, duration)
     nominal_indices = np.flatnonzero(splits == "nominal")
     train_indices = np.flatnonzero(splits == "train")
     if len(nominal_indices) != 1 or not len(train_indices):
@@ -55,11 +54,11 @@ def run(args: argparse.Namespace) -> None:
     train = train_indices.tolist()
 
     saturation = solve_nominal_saturation_budget(
-        detected[nominal], separability[nominal], time_limit=args.time_limit
+        separability[nominal], time_limit=args.time_limit
     )
     if args.saturation_only:
         payload = {
-            "library": str(library),
+            "library": Path(args.library).as_posix(),
             "n_events": len(events),
             "n_sensors": len(sensors),
             "nominal_saturation_budget": len(saturation["chosen_indices"]),
@@ -72,30 +71,30 @@ def run(args: argparse.Namespace) -> None:
             f"{payload['nominal_saturation_budget']}"
         )
         return
-    budget = args.budget if args.budget is not None else len(saturation["chosen_indices"])
-    solve_event = solve_structure_reduced if args.algorithm == "srcg" else solve_branch_and_cut
-    solutions = [
-        solve_pair_mct(separability[nominal], budget, time_limit=args.time_limit),
-        solve_event(
-            detected[nominal],
-            separability[nominal],
-            budget,
-            time_limit=args.time_limit,
-        ),
-        solve_event(
-            detected[train],
-            separability[train],
-            budget,
-            time_limit=args.time_limit,
-        ),
-    ]
-    labels = ["pair_mct_nominal", "event_nominal", "event_expected"]
+    if args.budget_fraction is not None:
+        if args.budget is not None or not 0 < args.budget_fraction <= 1:
+            raise ValueError("Specify one budget or a saturation fraction in (0,1]")
+        if saturation["status"] != 2:
+            raise RuntimeError("A proven saturation budget is required for a fractional budget")
+        budget = max(1,int(np.floor(args.budget_fraction*len(saturation["chosen_indices"])+0.5)))
+    else:
+        budget = args.budget if args.budget is not None else len(saturation["chosen_indices"])
+    solutions = []
+    solver_options = {"MIPGap": 0.0, "Threads": 4, "Seed": 0}
+    for label in args.models:
+        indices = nominal if label.endswith("nominal") else train
+        print(f"Solving {label}: {len(indices)} scenarios, budget {budget}", flush=True)
+        solution = solve_l_shaped(
+            separability[indices], budget, time_limit=args.time_limit,
+            solver_options=solver_options,
+        )
+        solutions.append(solution)
     all_indices = nominal + train
-    floors = full_observation_losses(detected[all_indices], separability[all_indices])
+    floors = full_observation_losses(separability[all_indices])
     records = []
-    for label, solution in zip(labels, solutions):
+    for label, solution in zip(args.models, solutions):
         chosen = solution["chosen_indices"]
-        losses = event_losses(detected[all_indices], separability[all_indices], chosen)
+        losses = event_losses(separability[all_indices], chosen)
         for local, source_index in enumerate(all_indices):
             records.append(
                 {
@@ -115,12 +114,14 @@ def run(args: argparse.Namespace) -> None:
         solution["nominal_loss"] = int(losses[0])
     pd.DataFrame(records).to_csv(output / "training_cross_evaluation.csv", index=False)
     payload = {
-        "library": str(library),
+        "library": Path(args.library).as_posix(),
         "n_events": len(events),
         "n_sensors": len(sensors),
         "n_training_scenarios": len(train),
         "budget": budget,
-        "algorithm": args.algorithm,
+        "algorithm": "l_shaped",
+        "identification_criterion": "distinguished_from_every_other_event",
+        "solver_options": solver_options,
         "saturation_budget_solution": saturation,
         "solutions": solutions,
     }
@@ -141,9 +142,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--library", default=str(DEFAULT_LIBRARY))
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
     parser.add_argument("--budget", type=int)
-    parser.add_argument("--algorithm", choices=["srcg", "cg"], default="srcg",
-                        help="Use SRCG or constraint generation without structural reduction")
+    parser.add_argument("--budget-fraction", type=float, help="Fraction of the proven nominal saturation budget")
     parser.add_argument("--time-limit", type=float, default=3600.0)
+    parser.add_argument("--models", nargs="+", choices=MODEL_LABELS, default=MODEL_LABELS,
+                        help="Placement models to optimize (default: both)")
     parser.add_argument("--saturation-only", action="store_true")
     return parser.parse_args()
 

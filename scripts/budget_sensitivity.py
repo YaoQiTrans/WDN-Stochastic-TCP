@@ -12,8 +12,7 @@ import pandas as pd
 from wntcp.burst_optimization import (
     event_losses,
     full_observation_losses,
-    solve_branch_and_cut,
-    solve_pair_mct,
+    solve_l_shaped,
 )
 from wntcp.burst_scenarios import separability_tensor
 
@@ -63,32 +62,33 @@ def run(args: argparse.Namespace) -> None:
         raise ValueError("One nominal scenario is required")
     sensors = train_data["sensors"].astype(str).tolist()
     train_floors = full_observation_losses(
-        train_data["detected"][train], train_separability[train]
+        train_separability[train]
     )
-    test_floors = full_observation_losses(test_data["detected"], test_separability)
+    test_floors = full_observation_losses(test_separability)
     budgets = [int(value) for value in args.budgets.split(",")]
     records = []
     layouts = []
-    if args.resume and results_file.exists():
-        records = pd.read_csv(results_file).to_dict("records")
-    if args.resume and layouts_file.exists():
-        with layouts_file.open(encoding="utf-8") as stream:
-            layouts = json.load(stream)
-    completed_budgets = {
-        int(record["budget"])
-        for record in records
-        if record.get("split") == "test"
-    }
+    completed_budgets = set()
+    if args.resume and results_file.exists() and layouts_file.exists():
+        models = {"event_nominal", "event_expected"}
+        saved_rows = pd.read_csv(results_file)
+        saved_layouts = json.loads(layouts_file.read_text())
+        expected = {(model, split) for model in models for split in ("train", "test")}
+        for budget, group in saved_rows.groupby("budget"):
+            selected = [row for row in saved_layouts if row["budget"] == budget]
+            if (set(zip(group["model"], group["split"])) == expected
+                    and {row["model"] for row in selected} == models):
+                completed_budgets.add(budget)
+                records.extend(group.to_dict("records"))
+                layouts.extend(selected)
     for budget in budgets:
         if budget in completed_budgets:
             print(f"Skipped completed budget {budget}", flush=True)
             continue
         solutions = [
-            ("pair_mct_nominal", solve_pair_mct(train_separability[nominal], budget, args.time_limit)),
             (
                 "event_nominal",
-                solve_branch_and_cut(
-                    train_data["detected"][nominal],
+                solve_l_shaped(
                     train_separability[nominal],
                     budget,
                     time_limit=args.time_limit,
@@ -96,8 +96,7 @@ def run(args: argparse.Namespace) -> None:
             ),
             (
                 "event_expected",
-                solve_branch_and_cut(
-                    train_data["detected"][train],
+                solve_l_shaped(
                     train_separability[train],
                     budget,
                     time_limit=args.time_limit,
@@ -107,9 +106,9 @@ def run(args: argparse.Namespace) -> None:
         for label, solution in solutions:
             chosen = solution["chosen_indices"]
             train_losses = event_losses(
-                train_data["detected"][train], train_separability[train], chosen
+                train_separability[train], chosen
             )
-            test_losses = event_losses(test_data["detected"], test_separability, chosen)
+            test_losses = event_losses(test_separability, chosen)
             for split, losses, floors in [
                 ("train", train_losses, train_floors),
                 ("test", test_losses, test_floors),
@@ -122,12 +121,17 @@ def run(args: argparse.Namespace) -> None:
                         **_metrics(losses, floors),
                         "solve_runtime_s": solution["runtime"],
                         "mip_gap": solution["mip_gap"],
+                        "status": solution["status"],
                     }
                 )
             layouts.append(
                 {
                     "budget": budget,
                     "model": label,
+                    "identification_criterion": solution["identification_criterion"],
+                    "objective": solution["objective"],
+                    "mip_gap": solution["mip_gap"],
+                    "solver_options": solution["solver_options"],
                     "chosen_sensors": [sensors[index] for index in chosen],
                 }
             )

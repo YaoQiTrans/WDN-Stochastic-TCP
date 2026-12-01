@@ -1,0 +1,152 @@
+{
+  "library": "data/net2/train.npz",
+  "n_events": 35,
+  "n_sensors": 35,
+  "n_training_scenarios": 54,
+  "budget": 7,
+  "algorithm": "l_shaped",
+  "identification_criterion": "distinguished_from_every_other_event",
+  "solver_options": {
+    "MIPGap": 0.0,
+    "Threads": 4,
+    "Seed": 0
+  },
+  "saturation_budget_solution": {
+    "method": "burst_nominal_saturation_budget",
+    "identification_criterion": "distinguished_from_every_other_event",
+    "objective": 8.0,
+    "objective_bound": 8.0,
+    "runtime": 0.004000186920166016,
+    "mip_gap": 0.0,
+    "node_count": 1.0,
+    "status": 2,
+    "chosen_indices": [
+      0,
+      8,
+      10,
+      15,
+      26,
+      27,
+      30,
+      34
+    ],
+    "full_observation_identifiable_events": 31,
+    "full_observation_loss": 4,
+    "row_count": 1054,
+    "solver_options": {
+      "Threads": 4,
+      "Seed": 0,
+      "MIPGap": 0.0
+    }
+  },
+  "solutions": [
+    {
+      "method": "l_shaped",
+      "identification_criterion": "distinguished_from_every_other_event",
+      "objective": 5.0,
+      "objective_bound": 4.999999999999999,
+      "runtime": 0.004000186920166016,
+      "mip_gap": 0.0,
+      "node_count": 1.0,
+      "status": 2,
+      "chosen_indices": [
+        0,
+        8,
+        10,
+        15,
+        26,
+        30,
+        33
+      ],
+      "solver_options": {
+        "Threads": 4,
+        "Seed": 0,
+        "MIPGap": 0.0
+      },
+      "original_comparisons": 1190,
+      "reduced_comparisons": 165,
+      "aggregated_comparisons": 162,
+      "loss_classes": 32,
+      "variable_groups": 30,
+      "initial_group_rows": 57,
+      "fixed_expected_loss": 4.0,
+      "root_relaxations": 1,
+      "incumbents_checked": 7,
+      "root_cuts": 5,
+      "integer_cuts": 5,
+      "build_runtime": 0.0023636000000000212,
+      "wall_runtime": 0.005911200000000116,
+      "label": "event_nominal",
+      "chosen_sensors": [
+        "1",
+        "9",
+        "11",
+        "16",
+        "28",
+        "32",
+        "35"
+      ],
+      "training_metrics": {
+        "mean_loss": 12.185185185185185,
+        "maximum_loss": 16,
+        "mean_excess_over_full_observation": 5.981481481481482,
+        "maximum_excess_over_full_observation": 10
+      },
+      "nominal_loss": 5
+    },
+    {
+      "method": "l_shaped",
+      "identification_criterion": "distinguished_from_every_other_event",
+      "objective": 9.555555555555523,
+      "objective_bound": 9.555555555555523,
+      "runtime": 0.03600001335144043,
+      "mip_gap": 0.0,
+      "node_count": 1.0,
+      "status": 2,
+      "chosen_indices": [
+        3,
+        5,
+        8,
+        9,
+        10,
+        26,
+        30
+      ],
+      "solver_options": {
+        "Threads": 4,
+        "Seed": 0,
+        "MIPGap": 0.0
+      },
+      "original_comparisons": 64260,
+      "reduced_comparisons": 8486,
+      "aggregated_comparisons": 5732,
+      "loss_classes": 893,
+      "variable_groups": 539,
+      "initial_group_rows": 1059,
+      "fixed_expected_loss": 6.203703703703672,
+      "root_relaxations": 2,
+      "incumbents_checked": 7,
+      "root_cuts": 4,
+      "integer_cuts": 15,
+      "build_runtime": 0.057520799999999817,
+      "wall_runtime": 0.09479329999999986,
+      "label": "event_expected",
+      "chosen_sensors": [
+        "4",
+        "6",
+        "9",
+        "10",
+        "11",
+        "28",
+        "32"
+      ],
+      "training_metrics": {
+        "mean_loss": 9.555555555555555,
+        "maximum_loss": 14,
+        "mean_excess_over_full_observation": 3.3518518518518516,
+        "maximum_excess_over_full_observation": 6
+      },
+      "nominal_loss": 8
+    }
+  ]
+}

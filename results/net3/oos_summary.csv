@@ -1,4 +1,3 @@
-model,sensors,mean_loss,maximum_loss,mean_excess_over_full_observation,maximum_excess_over_full_observation
-pair_mct_nominal,10,31.01851851851852,40,24.703703703703702,35
-event_nominal,10,29.166666666666668,38,22.85185185185185,33
-event_expected,10,21.62962962962963,27,15.314814814814815,22
+model,sensors,mean_loss,maximum_loss,mean_excess_over_full_observation,maximum_excess_over_full_observation,mean_undetected_events,mean_undetected_ambiguous_events,mean_undetected_identifiable_events,mean_detected_ambiguous_events,mean_distinguished_pairs,mean_alternatives
+event_nominal,10,29.166666666666668,38,22.85185185185185,33,3.0185185185185186,3.0185185185185186,0.0,26.14814814814815,3629.5925925925926,0.5908699397071491
+event_expected,10,21.62962962962963,27,15.314814814814815,22,3.0185185185185186,3.0185185185185186,0.0,18.61111111111111,3635.074074074074,0.46339362618432384
